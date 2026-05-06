@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sincronizador de Processos</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Algoritmo de Sincronização</h1>
+            <p>Sincronização de Relógios Distribuídos</p>
+        </div>
+
+        <div class="config-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🖥️ Servidor Central</h2>
+                </div>
+                <div class="input-group">
+                    <label>Hora Local do Servidor</label>
+                    <div class="custom-time-box">
+                        <input type="text" id="servidor-hh" value="10" placeholder="00" oninput="validarTempo(this, 23, 'servidor-mm'); atualizarAmPm('servidor'); limparResultados()">
+                        <span class="separator">:</span>
+                        <input type="text" id="servidor-mm" value="00" placeholder="00" oninput="validarTempo(this, 59); limparResultados()">
+                        <span id="servidor-ampm" class="ampm-display">AM</span>
+                    </div>
+                </div>
+                <p style="margin-top: auto; font-size: 0.85rem; color: var(--text-muted); text-align: center; padding-top: 20px;">
+                    O sistema irá converter automaticamente para AM/PM nos resultados.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2> Processos Clientes (<span id="contador-badge">0</span>)</h2>
+                    <button class="btn btn-danger" onclick="resetarClientes()" title="Limpar toda a lista">Limpar</button>
+                </div>
+                
+                <div style="background: var(--bg-color); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                        
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Hora Local</label>
+                            <div class="custom-time-box">
+                                <input type="text" id="manual-local-hh" placeholder="00" oninput="validarTempo(this, 23, 'manual-local-mm'); atualizarAmPm('local')">
+                                <span class="separator">:</span>
+                                <input type="text" id="manual-local-mm" placeholder="00" oninput="validarTempo(this, 59)">
+                                <span id="local-ampm" class="ampm-display">--</span>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Hora de Envio</label>
+                            <div class="custom-time-box">
+                                <input type="text" id="manual-envio-hh" placeholder="00" oninput="validarTempo(this, 23, 'manual-envio-mm'); atualizarAmPm('envio')">
+                                <span class="separator">:</span>
+                                <input type="text" id="manual-envio-mm" placeholder="00" oninput="validarTempo(this, 59)">
+                                <span id="envio-ampm" class="ampm-display">--</span>
+                            </div>
+                        </div>
+
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="adicionarClienteManual()">
+                        + Adicionar Manualmente
+                    </button>
+                </div>
+
+                <div class="divisor">OU</div>
+                
+                <button class="btn btn-secondary btn-full" onclick="adicionarClienteAleatorio()">
+                     Gerar Processo Aleatório
+                </button>
+                
+                <div class="client-list" id="lista-clientes">
+                    <div class="empty-state" id="empty-state">
+                        Nenhum processo adicionado.<br>Preencha acima ou gere um aleatório.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <button class="btn btn-sync" onclick="sincronizar()" id="btn-sync">
+                 Executar Sincronização
+            </button>
+        </div>
+
+        <div class="card resultado-box" id="painel-resultados">
+            <div class="card-header" style="margin-bottom: 0;">
+                <h2> Relatório de Sincronização</h2>
+            </div>
+            
+            <div class="resultado-destaque">
+                <strong>Clock Lógico (Hora Média):</strong> <span id="res-clock">--:--</span>
+            </div>
+
+            <div class="resultados-grid">
+                <div class="resultado-coluna">
+                    <h3> Ajustes Necessários</h3>
+                    <div id="res-ajustes"></div>
+                </div>
+                
+                <div class="resultado-coluna">
+                    <h3> Ordem de Acesso (Recurso)</h3>
+                    <div id="res-ordem"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script src="./script.js"></script>
+</body>
+</html>
