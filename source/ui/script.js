@@ -21,7 +21,6 @@ let clientes = [];
             let inputId = tipo === 'servidor' ? 'servidor-hh' : `manual-${tipo}-hh`;
             let spanId = tipo === 'servidor' ? 'servidor-ampm' : `${tipo}-ampm`;
             
-            // Correção: Agora usa as variáveis de ID definidas acima
             const hhInput = document.getElementById(inputId).value;
             const ampmSpan = document.getElementById(spanId);
             
@@ -137,7 +136,6 @@ let clientes = [];
             limparResultados();
             const horaServidorStr = getHoraServidor();
             const minServidor = tempoParaMinutos(horaServidorStr); 
-            // Correção: a linha duplicada de 'const minServidor...' foi removida
 
             const variacaoLocal = gerarNumeroAleatorio(-30, 30); 
             
@@ -189,7 +187,6 @@ let clientes = [];
                 return;
             }
 
-            // Correção: Agora usa a função getHoraServidor() em vez do .value do id antigo
             const minServidor = tempoParaMinutos(getHoraServidor());
             
             let somaMinutos = minServidor;
@@ -207,7 +204,12 @@ let clientes = [];
             `;
             
             clientes.forEach(c => {
-                let dif = mediaMinutos - tempoParaMinutos(c.local);
+                let localMin = tempoParaMinutos(c.local)
+                let envioMin = tempoParaMinutos(c.envio)
+
+                let dif = mediaMinutos - localMin;
+                c.envioSincronizadoMin = envioMin + dif
+
                 htmlAjustes += `
                     <div class="data-row">
                         <span>👤 ${c.id}</span>
@@ -217,14 +219,14 @@ let clientes = [];
             });
             document.getElementById('res-ajustes').innerHTML = htmlAjustes;
 
-            let clientesOrdenados = [...clientes].sort((a, b) => tempoParaMinutos(a.envio) - tempoParaMinutos(b.envio));
+            let clientesOrdenados = [...clientes].sort((a, b) => a.envioSincronizadoMin - b.envioSincronizadoMin);
             
             let htmlOrdem = '';
             clientesOrdenados.forEach((c, index) => {
                 htmlOrdem += `
                     <div class="data-row">
                         <span><strong>${index + 1}º</strong> a enviar</span>
-                        <span>${c.id} <small style="color:var(--text-muted)">(às ${formatarAmPm(c.envio)})</small></span>
+                        <span>${c.id} <small style="color:var(--text-muted)">(Sincronizado: ${minutosParaTempo(c.envioSincronizadoMin)})</small></span>
                     </div>
                 `;
             });
